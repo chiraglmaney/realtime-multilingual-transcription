@@ -1,0 +1,25 @@
+# LiveKit Voice Agent dependencies
+livekit-agents>=1.0.0
+livekit-plugins-deepgram
+livekit-plugins-google
+livekit-plugins-silero
+livekit-api
+
+# Web Application & Database
+starlette
+uvicorn[standard]
+websockets
+jinja2
+python-multipart
+sqlalchemy
+python-dotenv
+requests
+
+# Real-time Multilingual STT (Self-Deployed Open-Source + Gemini Live)
+faster-whisper
+google-genai
+numpy
+scipy
+
+# Open-Source Offline TTS (Preferred)
+piper-tts

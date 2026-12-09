@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbis Studio — Multilingual Real-Time Speech-to-Text</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🎙️</div>
+        <div>
+          <h1>Orbis Multilingual STT Studio</h1>
+          <p class="subtitle">Real-time Hindi + English Speech-to-Text · Open-Source Self-Deployed &amp; Gemini Live · CRUD History · Open-Source TTS</p>
+        </div>
+      </div>
+      <div class="status-pills" id="engineStatusPills">
+        <span class="pill pill-muted">Checking engines…</span>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <!-- LEFT: LIVE SPEECH-TO-TEXT STUDIO -->
+      <section class="panel studio-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Live Transcription Studio</h2>
+            <p class="panel-desc">Speak naturally in Hindi, English, or mixed Hinglish.</p>
+          </div>
+          <span class="live-badge" id="liveStateBadge" data-state="idle">Idle</span>
+        </div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label for="sttEngineSelect">STT Engine</label>
+            <select id="sttEngineSelect">
+              <option value="whisper">Self-Deployed Whisper (Open-Source)</option>
+              <option value="gemini_live">Gemini Live API (Multilingual)</option>
+              <option value="deepgram">Deepgram Multilingual (Nova)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="languageSelect">Language Mode</label>
+            <select id="languageSelect">
+              <option value="hi-en" selected>Multilingual (Hindi + English)</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sessionTitleInput">Session Title (Optional)</label>
+            <input id="sessionTitleInput" type="text" placeholder="e.g. Hindi-English Demo" maxlength="150" />
+          </div>
+
+          <div class="field">
+            <label for="ttsProviderSelect">TTS Playback Engine</label>
+            <select id="ttsProviderSelect">
+              <option value="auto" selected>Auto (Open-Source Piper Preferred)</option>
+              <option value="piper">Piper TTS (Open-Source Offline)</option>
+              <option value="deepgram">Deepgram Aura TTS</option>
+              <option value="browser">Browser Speech Synthesis</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mic-stage">
+          <canvas id="waveformCanvas" width="600" height="84"></canvas>
+          <div class="mic-actions">
+            <button id="toggleMicBtn" class="btn btn-primary btn-lg" type="button">
+              <span id="micBtnIcon">🎙️</span>
+              <span id="micBtnLabel">Start Live Transcription</span>
+            </button>
+            <button id="clearLiveBtn" class="btn btn-ghost" type="button">Clear Live Feed</button>
+            <label class="checkbox-inline" title="Automatically save finalized sentences to the database">
+              <input id="autoSaveToggle" type="checkbox" checked />
+              <span>Auto-save to DB</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="live-transcript-box" aria-live="polite">
+          <div class="live-transcript-header">
+            <span>Live Transcript Output</span>
+            <span class="session-chip" id="currentSessionChip">Session: —</span>
+          </div>
+          <div id="liveFeed" class="live-feed">
+            <div class="empty-hint">Click <strong>Start Live Transcription</strong> and speak a sentence like <em>“Hello, aaj ka weather bahut accha hai, let's build something cool.”</em></div>
+          </div>
+          <div id="interimLine" class="interim-line hidden">
+            <span class="interim-dot"></span>
+            <span id="interimText"></span>
+          </div>
+        </div>
+
+        <!-- Secondary Tools: Audio Upload, Quick Note/TTS, LiveKit Room -->
+        <div class="subtools-grid">
+          <div class="subcard">
+            <h3>📁 Transcribe Audio File</h3>
+            <p class="subcard-desc">Upload <code>.wav</code>, <code>.mp3</code>, <code>.webm</code>, or <code>.m4a</code> to transcribe &amp; save.</p>
+            <form id="uploadForm" class="inline-form">
+              <input id="audioFileInput" type="file" accept="audio/*" required />
+              <button type="submit" class="btn btn-secondary" id="uploadSubmitBtn">Transcribe &amp; Save</button>
+            </form>
+          </div>
+
+          <div class="subcard">
+            <h3>🔊 TTS &amp; Quick Note</h3>
+            <p class="subcard-desc">Test Open-Source Piper TTS or manually add a multilingual record.</p>
+            <div class="tts-box">
+              <textarea id="quickTextInput" rows="2" placeholder="Type Hindi, English, or Hinglish text to speak or save…"></textarea>
+              <div class="btn-row">
+                <button id="quickSpeakBtn" type="button" class="btn btn-secondary">🔊 Speak (TTS)</button>
+                <button id="quickSaveBtn" type="button" class="btn btn-primary">💾 Save to DB</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subcard livekit-card" id="livekitCard">
+          <div class="livekit-row">
+            <div>
+              <h3>⚡ LiveKit Voice Assistant (<code>agent.py</code>)</h3>
+              <p class="subcard-desc" id="livekitInfoText">All LiveKit agent conversations automatically log into this same database.</p>
+            </div>
+            <button id="getTokenBtn" type="button" class="btn btn-ghost">Generate Room Token</button>
+          </div>
+          <pre id="livekitTokenOutput" class="token-preview hidden"></pre>
+        </div>
+      </section>
+
+      <!-- RIGHT: TRANSCRIPTION HISTORY DASHBOARD (CRUD) -->
+      <section class="panel history-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Transcription History</h2>
+            <p class="panel-desc">Search, edit, listen (TTS), pin, export, or delete stored transcriptions.</p>
+          </div>
+          <div class="export-group">
+            <button class="btn btn-ghost btn-sm" type="button" data-export="txt">TXT</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-export="csv">CSV</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-export="json">JSON</button>
+            <button id="refreshHistoryBtn" class="btn btn-secondary btn-sm" type="button">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="stats-row" id="statsRow">
+          <div class="stat-card">
+            <span class="stat-label">Total</span>
+            <strong class="stat-val" id="statTotal">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Sessions</span>
+            <strong class="stat-val" id="statSessions">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pinned</span>
+            <strong class="stat-val" id="statPinned">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Languages</span>
+            <strong class="stat-val" id="statLanguages">0</strong>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <input id="searchInput" type="search" placeholder="Search transcripts, titles, speakers…" />
+          <select id="filterLanguageSelect">
+            <option value="all">All Languages</option>
+            <option value="hi-en">Hindi + English</option>
+            <option value="hi">Hindi</option>
+            <option value="en">English</option>
+          </select>
+          <select id="filterSourceSelect">
+            <option value="all">All Sources</option>
+            <option value="whisper-local">Whisper Local</option>
+            <option value="gemini-live">Gemini Live</option>
+            <option value="deepgram">Deepgram</option>
+            <option value="livekit-agent">LiveKit Agent</option>
+            <option value="upload">File Upload</option>
+            <option value="manual">Manual</option>
+          </select>
+          <label class="checkbox-inline">
+            <input id="pinnedOnlyCheck" type="checkbox" />
+            <span>Pinned</span>
+          </label>
+        </div>
+
+        <div id="historyList" class="history-list">
+          <div class="empty-hint">Loading transcription history…</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <audio id="ttsAudioPlayer" class="hidden"></audio>
+  <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
