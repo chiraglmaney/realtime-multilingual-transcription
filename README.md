@@ -41,6 +41,7 @@ python main.py agent dev
 
 - **GitHub Repository:** https://github.com/chiraglmaney/realtime-multilingual-transcription
 - **Live Demo (Render):** https://realtime-multilingual-transcription.onrender.com
+- Live deployment URL: https://realtime-multilingual-transcription.onrender.com
 
 ## Current Status
 
