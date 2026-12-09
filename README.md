@@ -36,3 +36,13 @@ python main.py agent dev
 - `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` — Required for the LiveKit Voice Agent and room token endpoint.
 - `WHISPER_MODEL_SIZE` — Optional (`tiny`, `base`, `small` [default], `medium`).
 - `DATABASE_URL` — Optional SQLAlchemy connection string (defaults to `sqlite:///./transcriptions.db`).
+
+## Links & Deployment
+
+- **GitHub Repository:** https://github.com/chiraglmaney/realtime-multilingual-transcription
+- **Live Demo (Render):** https://realtime-multilingual-transcription.onrender.com
+
+## Current Status
+
+- Deployed on Render using Docker/Python with WebSocket transcription (`faster-whisper` on CPU) and database history/CRUD support.
+- Submission: live audio connections and speech/language detection are working on the backend, while real-time streaming output and CPU latency on the free tier are refined
