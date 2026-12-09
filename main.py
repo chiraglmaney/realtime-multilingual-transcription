@@ -24,15 +24,22 @@ logging.basicConfig(
 def run_web() -> None:
     import uvicorn
 
-    host = os.getenv("WEB_HOST", "127.0.0.1")
-    port = int(os.getenv("WEB_PORT", "8000"))
+    host = os.environ.get("WEB_HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT") or os.environ.get("WEB_PORT") or 8000)
     print("=" * 60)
     print("Orbis Multilingual Speech-to-Text Studio")
     print(f"Dashboard URL : http://{host}:{port}")
     print("STT Engines   : Self-Deployed Whisper | Gemini Live | Deepgram")
     print("TTS Engine    : Open-Source Piper (preferred) + Deepgram fallback")
     print("=" * 60)
-    uvicorn.run("web_app:app", host=host, port=port, reload=False)
+    uvicorn.run(
+        "web_app:app",
+        host=host,
+        port=port,
+        reload=False,
+        proxy_headers=True,
+        forwarded_allow_ips="*",
+    )
 
 
 def run_agent(agent_args: list[str]) -> None:
